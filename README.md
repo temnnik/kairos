@@ -14,7 +14,7 @@ Pomodoro timer with glassmorphism UI. Works on desktop and as PWA on mobile.
 
 ## PWA (iPhone/Android)
 
-Open https://temnik.github.io/kairos/ in Safari, tap Share → Add to Home Screen. That's it.
+Open https://temnnik.github.io/kairos/ in Safari, tap Share → Add to Home Screen. That's it.
 
 Works offline after first load.
 
