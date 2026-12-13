@@ -1,4 +1,4 @@
-const CACHE = 'kairos-v4';
+const CACHE = 'kairos-v5';
 const ASSETS = ['/kairos/index.html', '/kairos/manifest.json'];
 
 self.addEventListener('install', e => {
