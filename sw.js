@@ -1,5 +1,5 @@
 /* sw.js — Kairos offline */
-var V = 'kairos-v6';
+var V = 'kairos-v15';
 var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
