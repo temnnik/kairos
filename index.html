@@ -68,7 +68,7 @@ input:focus{outline:none}
 .mode.running .ld{opacity:1;transform:scale(1);animation:ldp 1.6s ease-in-out infinite}
 
 .stage{padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;flex:1;min-height:0}
-.ring-wrap{position:relative;width:min(240px,58vw);height:min(240px,58vw);border-radius:50%;touch-action:none}
+.ring-wrap{position:relative;width:min(260px,64vw);height:min(260px,64vw);border-radius:50%;touch-action:none}
 .halo{position:absolute;left:50%;top:50%;width:82%;height:82%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(var(--a1),.2),transparent 68%);box-shadow:0 0 60px rgba(var(--a1),.26);opacity:.85;transition:box-shadow .7s,background .7s}
 .halo.beat{animation:beat 3.4s ease-in-out infinite}
 @keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.06);opacity:1}}
@@ -85,13 +85,13 @@ input:focus{outline:none}
 .dot.warn{box-shadow:0 0 0 3px rgba(var(--warn),.36),0 0 18px rgba(var(--warn),1)}
 .readout{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;pointer-events:none}
 .clock{display:flex;align-items:center;justify-content:center}
-.cell{position:relative;width:clamp(28px,9vw,34px);height:clamp(50px,16vw,62px);perspective:340px}
-.dg{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(44px,14vw,56px);font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.85),0 0 30px rgba(var(--a1),.3);backface-visibility:hidden}
+.cell{position:relative;width:clamp(24px,7.5vw,30px);height:clamp(44px,14vw,54px);perspective:340px}
+.dg{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(38px,12vw,48px);font-weight:700;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.85),0 0 30px rgba(var(--a1),.3);backface-visibility:hidden}
 .dg.out{animation:flipOut .18s cubic-bezier(.55,0,.85,.3) forwards}
 .dg.in{animation:flipIn .24s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes flipOut{from{transform:rotateX(0);opacity:1}to{transform:rotateX(-88deg);opacity:0}}
 @keyframes flipIn{from{transform:rotateX(88deg);opacity:0}to{transform:rotateX(0);opacity:1}}
-.sep{font-size:clamp(40px,13vw,52px);font-weight:700;color:#fff;opacity:.62;margin:0 1px;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+.sep{font-size:clamp(34px,11vw,44px);font-weight:700;color:#fff;opacity:.62;margin:0 1px;text-shadow:0 4px 18px rgba(0,0,0,.85)}
 .sep.live{animation:pulseSep 2s ease-in-out infinite}
 @keyframes pulseSep{0%,100%{opacity:.62}50%{opacity:.24}}
 .state{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--ink-2);text-align:center;margin-top:4px}
