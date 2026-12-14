@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 const CACHE_VERSION = 'kairos-v11';
+=======
+const CACHE = 'kairos-v10';
+const ASSETS = ['/kairos/index.html', '/kairos/manifest.json'];
+>>>>>>> 1b400eb7fc3c226b2df2b7345f4dcde742699a8e
 
 // Что кэшируем сразу при установке
 const PRECACHE = [
@@ -29,6 +34,7 @@ self.addEventListener('activate', e => {
 
 // Fetch: разные стратегии для разных ресурсов
 self.addEventListener('fetch', e => {
+<<<<<<< HEAD
   const url = new URL(e.request.url);
 
   // Звуки: cache-first (тяжёлые, редко меняются)
@@ -81,3 +87,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting();
 });
+=======
+  e.respondWith(caches.match(e.request).then(c => c || fetch(e.request)));
+});
+>>>>>>> 1b400eb7fc3c226b2df2b7345f4dcde742699a8e
