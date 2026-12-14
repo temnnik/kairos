@@ -1,5 +1,5 @@
 <<<<<<< HEAD
-const CACHE_VERSION = 'kairos-v11';
+const CACHE_VERSION = 'kairos-v12';
 =======
 const CACHE = 'kairos-v10';
 const ASSETS = ['/kairos/index.html', '/kairos/manifest.json'];
