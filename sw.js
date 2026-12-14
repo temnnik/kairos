@@ -1,93 +1,93 @@
-<<<<<<< HEAD
-const CACHE_VERSION = 'kairos-v12';
-=======
-const CACHE = 'kairos-v10';
-const ASSETS = ['/kairos/index.html', '/kairos/manifest.json'];
->>>>>>> 1b400eb7fc3c226b2df2b7345f4dcde742699a8e
+/* sw.js — Kairos offline */
+var V = 'kairos-v6';
+var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
-// Что кэшируем сразу при установке
-const PRECACHE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
-
-// Установка: кэшируем shell
-self.addEventListener('install', e => {
+self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE_VERSION)
-      .then(cache => cache.addAll(PRECACHE))
-      .then(() => self.skipWaiting())
+    caches.open(V).then(function (c) {
+      return Promise.all(SHELL.map(function (u) {
+        return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+      }));
+    }).then(function () { return self.skipWaiting(); })
   );
 });
 
-// Активация: удаляем старые кэши
-self.addEventListener('activate', e => {
+self.addEventListener('activate', function (e) {
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys().then(function (ks) {
+      return Promise.all(ks.map(function (k) { if (k !== V) return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
-// Fetch: разные стратегии для разных ресурсов
-self.addEventListener('fetch', e => {
-<<<<<<< HEAD
-  const url = new URL(e.request.url);
+self.addEventListener('message', function (e) {
+  if (e.data === 'skipWaiting') self.skipWaiting();
+});
 
-  // Звуки: cache-first (тяжёлые, редко меняются)
-  if (url.pathname.includes('/sounds/')) {
+function isAudio(u) { return u.pathname.indexOf('/sounds/') >= 0 || /\.(m4a|mp3|ogg|wav)$/i.test(u.pathname); }
+function isStatic(u) { return /\.(png|jpg|jpeg|svg|webp|ico|json|css|js|woff2?)$/i.test(u.pathname); }
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  /* audio: cache first, fill on demand */
+  if (isAudio(url)) {
     e.respondWith(
-      caches.match(e.request).then(cached => {
-        if (cached) return cached;
-        return fetch(e.request).then(res => {
-          if (res.ok && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then(c => c.put(e.request, copy));
+      caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && (res.ok || res.status === 206)) {
+            var copy = res.clone();
+            caches.open(V).then(function (c) { c.put(req, copy).catch(function () {}); });
           }
           return res;
-        }).catch(() => new Response('', {status: 404}));
+        }).catch(function () { return new Response('', { status: 504 }); });
       })
     );
     return;
   }
 
-  // Навигация (HTML): network-first, fallback на кэш
-  if (e.request.mode === 'navigate') {
+  /* navigation: network first, only cache complete HTML */
+  if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request)
-        .then(res => {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then(c => c.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html'))
+      fetch(req).then(function (res) {
+        var ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (res.ok && ct.indexOf('text/html') >= 0) {
+          var copy = res.clone();
+          caches.open(V).then(function (c) {
+            c.put('./index.html', copy).catch(function () {});
+            c.put('./', copy.clone()).catch(function () {});
+          });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match('./index.html').then(function (hit) {
+          return hit || caches.match('./').then(function (h2) {
+            return h2 || new Response('<!doctype html><meta charset="utf-8"><title>Kairos</title><body style="background:#06060a;color:#fff;font:16px -apple-system,sans-serif;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center"><b>Kairos</b><br><span style="opacity:.6">Open once online to enable offline.</span></div>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+          });
+        });
+      })
     );
     return;
   }
 
-  // Остальное (картинки, шрифты): stale-while-revalidate
-  e.respondWith(
-    caches.match(e.request).then(cached => {
-      const fetchPromise = fetch(e.request).then(res => {
-        if (res.ok && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_VERSION).then(c => c.put(e.request, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+  /* static: stale-while-revalidate */
+  if (isStatic(url)) {
+    e.respondWith(
+      caches.match(req).then(function (hit) {
+        var net = fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var copy = res.clone();
+            caches.open(V).then(function (c) { c.put(req, copy).catch(function () {}); });
+          }
+          return res;
+        }).catch(function () { return hit; });
+        return hit || net;
+      })
+    );
+  }
 });
-
-// Обновление: когда приходит новый SW — сразу активируем
-self.addEventListener('message', e => {
-  if (e.data === 'skipWaiting') self.skipWaiting();
-});
-=======
-  e.respondWith(caches.match(e.request).then(c => c || fetch(e.request)));
-});
->>>>>>> 1b400eb7fc3c226b2df2b7345f4dcde742699a8e
