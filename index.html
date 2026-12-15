@@ -2167,7 +2167,15 @@
   <input type="file" id="importFile" accept="application/json" style="display:none">
 
   <script>
-    if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(regs => { regs.forEach(reg => { reg.unregister(); caches.keys().then(names => { names.forEach(name => caches.delete(name)) }) }) }) }
+    if('serviceWorker' in navigator){
+      var swReloading=false;
+      navigator.serviceWorker.addEventListener('controllerchange',function(){
+        if(swReloading)return;swReloading=true;location.reload();
+  });
+  addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){});
+  });
+}
 
     class AudioEngine {
       constructor() { this.ctx = null; this.masterGain = null; this.volume = 1; this.profile = 'bell'; this.onStatus = null; this.ambient = { running: false, type: null, gain: null, mediaEl: null, mediaNode: null, stopTimer: null, volume: .35 } }
